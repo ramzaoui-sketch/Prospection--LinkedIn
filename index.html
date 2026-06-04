@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundVis — LinkedIn Outreach Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange:      #ff914d;
+    --orange-dark: #e07030;
+    --orange-pale: #fff4ee;
+    --light:       #f5f3f5;
+    --mid:         #d9d9d9;
+    --dark:        #1a1a1a;
+    --text-muted:  #999999;
+    --white:       #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--mid);
+    padding: 1.1rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo img {
+    height: 30px;
+    width: auto;
+    display: block;
+  }
+
+  .logo-fallback {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--dark);
+    letter-spacing: -0.01em;
+  }
+  .logo-fallback span { color: var(--orange); }
+
+  .header-tag {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: var(--white);
+    padding: 5rem 2.5rem 5.5rem;
+    border-bottom: 3px solid var(--orange);
+  }
+
+  .hero-inner {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .hero-label {
+    display: inline-block;
+    background: var(--orange-pale);
+    color: var(--orange);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.85rem;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255,145,77,0.25);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--dark);
+    margin-bottom: 1.25rem;
+    max-width: 680px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--orange);
+    font-weight: 400;
+  }
+
+  .hero p {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    max-width: 420px;
+    line-height: 1.65;
+  }
+
+  /* ── How it works strip ── */
+  .how {
+    background: var(--orange);
+    padding: 1.1rem 2.5rem;
+  }
+
+  .how-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .how-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--white);
+    font-size: 0.82rem;
+    font-weight: 400;
+  }
+
+  .how-step .num {
+    background: rgba(255,255,255,0.25);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .how-divider {
+    width: 24px;
+    height: 1px;
+    background: rgba(255,255,255,0.35);
+  }
+
+  /* ── Main ── */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3.5rem 2rem 5rem;
+  }
+
+  /* ── Section label ── */
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  /* ── Persona pills ── */
+  .persona-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .persona-pill {
+    background: var(--white);
+    border: 1.5px solid var(--mid);
+    color: var(--dark);
+    padding: 0.6rem 1.3rem;
+    border-radius: 100px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .persona-pill:hover {
+    border-color: var(--orange);
+    color: var(--orange-dark);
+  }
+
+  .persona-pill.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  /* ── Angle cards ── */
+  .angle-section { display: none; margin-bottom: 3rem; }
+  .angle-section.visible { display: block; animation: fadeUp 0.2s ease; }
+
+  .angle-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .angle-card {
+    background: var(--white);
+    border: 1.5px solid var(--mid);
+    border-radius: 14px;
+    padding: 1.2rem 1.25rem 1.1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: 'DM Sans', sans-serif;
+    text-align: left;
+  }
+
+  .angle-card:hover {
+    border-color: var(--orange);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(255,145,77,0.1);
+  }
+
+  .angle-card.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,145,77,0.22);
+  }
+
+  .angle-card .a-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.55rem;
+    display: block;
+  }
+
+  .angle-card .a-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--dark);
+    line-height: 1.35;
+  }
+
+  .angle-card.active .a-label { color: var(--white); }
+
+  /* ── Message panel ── */
+  .msg-panel {
+    display: none;
+    background: var(--white);
+    border-radius: 18px;
+    border: 1.5px solid var(--mid);
+    overflow: hidden;
+  }
+
+  .msg-panel.visible {
+    display: block;
+    animation: fadeUp 0.22s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-header {
+    background: var(--light);
+    border-bottom: 1px solid var(--mid);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .msg-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .msg-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+
+  .msg-header-left span {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .copy-btn {
+    background: var(--orange);
+    color: var(--white);
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .copy-btn:hover { background: var(--orange-dark); }
+  .copy-btn.copied { background: #2d9e5f; }
+
+  .msg-body {
+    padding: 2.25rem 2rem;
+    font-size: 1rem;
+    line-height: 1.95;
+    color: var(--dark);
+    white-space: pre-wrap;
+    font-weight: 300;
+  }
+
+  .msg-footer {
+    border-top: 1px solid var(--mid);
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    background: var(--light);
+  }
+
+  .ghost-btn {
+    background: var(--white);
+    border: 1.5px solid var(--mid);
+    color: var(--dark);
+    padding: 0.45rem 1rem;
+    border-radius: 100px;
+    font-size: 0.78rem;
+    font-weight: 400;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s ease;
+  }
+
+  .ghost-btn:hover {
+    border-color: var(--orange);
+    color: var(--orange-dark);
+  }
+
+  /* ── Tip box ── */
+  .tip-box {
+    margin-top: 2.5rem;
+    background: var(--orange-pale);
+    border: 1px solid rgba(255,145,77,0.2);
+    border-radius: 12px;
+    padding: 1.1rem 1.4rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  .tip-box p {
+    font-size: 0.83rem;
+    color: var(--orange-dark);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--white);
+    border-top: 1px solid var(--mid);
+    padding: 1.5rem 2.5rem;
+    text-align: center;
+  }
+
+  footer p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  footer strong { color: var(--orange); font-weight: 500; }
+
+  /* ── Responsive ── */
+  @media (max-width: 620px) {
+    header { padding: 1rem 1.25rem; }
+    .hero { padding: 3rem 1.25rem 3.5rem; }
+    .how { padding: 1rem 1.25rem; }
+    .main { padding: 2.5rem 1.25rem 4rem; }
+    .angle-row { grid-template-columns: 1fr 1fr; }
+    footer { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <img src="fundvis-logo.png" alt="FundVis" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+    <div class="logo-fallback" style="display:none;">Fund<span>Vis</span></div>
+  </div>
+  <div class="header-tag">LinkedIn Outreach</div>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Outreach Tool</div>
+    <h1>The right message,<br>for the <em>right person.</em></h1>
+    <p>Pick a persona, pick an angle, and get a message ready to send.</p>
+  </div>
+</div>
+
+<!-- How it works -->
+<div class="how">
+  <div class="how-inner">
+    <div class="how-step"><span class="num">1</span> Pick a persona</div>
+    <div class="how-divider"></div>
+    <div class="how-step"><span class="num">2</span> Pick an angle</div>
+    <div class="how-divider"></div>
+    <div class="how-step"><span class="num">3</span> Copy and send</div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <div class="section-label">Who are you messaging?</div>
+  <div class="persona-row" id="personaRow"></div>
+
+  <div class="angle-section" id="angleSection">
+    <div class="section-label">What's the angle?</div>
+    <div class="angle-row" id="angleRow"></div>
+  </div>
+
+  <div class="msg-panel" id="msgPanel">
+    <div class="msg-header">
+      <div class="msg-header-left">
+        <div class="msg-dot"></div>
+        <span>Your message</span>
+      </div>
+      <button class="copy-btn" id="copyBtn">Copy</button>
+    </div>
+    <div class="msg-body" id="msgBody"></div>
+    <div class="msg-footer">
+      <button class="ghost-btn" id="followupBtn">They said yes — what next? ↗</button>
+      <button class="ghost-btn" id="variationsBtn">3 more variations ↗</button>
+    </div>
+  </div>
+
+  <div class="tip-box" id="tipBox" style="display:none;">
+    <span class="tip-icon">💡</span>
+    <p>Yes/no questions get replied to fast — they take 2 seconds to answer and feel effortless. Once they reply, <em>that's</em> when the conversation starts.</p>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>Built for <strong>FundVis</strong> — Fund oversight, compliance and provider monitoring.</p>
+</footer>
+
+<script>
+var data = {
+  oversight: {
+    label: "Oversight Officer", icon: "🔍",
+    pains: [
+      { key: "providers", icon: "🗂", label: "Monitoring service providers",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. Managing oversight across multiple service providers is a lot to keep on top of.\n\nIs that something you're still handling mostly manually?" },
+      { key: "cssf", icon: "📋", label: "CSSF inspection prep",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. CSSF inspections have a way of catching teams off guard even when everyone's been doing the work.\n\nIs your oversight documentation usually ready to go when one lands?" }
+    ]
+  },
+  compliance: {
+    label: "Compliance Officer", icon: "✅",
+    pains: [
+      { key: "ddq", icon: "📝", label: "Managing DDQs across providers",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. DDQ tracking across multiple providers can get messy fast — versions, deadlines, follow-ups.\n\nIs that something you're managing with a proper system or mostly manually?" },
+      { key: "aml", icon: "🔒", label: "AML / KYC ongoing monitoring",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. AML and KYC monitoring across a whole investor base is genuinely hard to keep on top of.\n\nDo you have an automated tool handling that or is it still a manual process?" }
+    ]
+  },
+  risk: {
+    label: "Risk Manager", icon: "⚡",
+    pains: [
+      { key: "assessment", icon: "📊", label: "Third-party risk assessments",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. Third-party risk assessments can eat up a lot of time when everything's being done manually.\n\nIs that still mostly spreadsheets and emails on your end?" }
+    ]
+  },
+  conducting: {
+    label: "Conducting Officer", icon: "🏛",
+    pains: [
+      { key: "delegation", icon: "👁", label: "Visibility across delegated functions",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. Staying on top of everything across delegated functions while carrying the accountability for them is no small thing.\n\nDo you have a centralised way to track it all or is it more scattered across the team?" },
+      { key: "cssf", icon: "📌", label: "Regulatory accountability",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. Demonstrating governance over delegated functions to the CSSF takes more prep than most people expect.\n\nIs that documentation something you have ready or more of a manual exercise each time?" }
+    ]
+  },
+  ceo: {
+    label: "CEO / MD", icon: "💼",
+    pains: [
+      { key: "referral1", icon: "🤝", label: "General warm referral",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. I work with fund managers and AIFMs on the oversight and compliance side, helping teams get away from the Excel and email chaos that builds up around provider monitoring.\n\nIs there someone on your team who deals with that side who might be worth connecting with?" },
+      { key: "referral2", icon: "💬", label: "Ops / compliance angle",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. A lot of the fund teams I speak with are holding their oversight and compliance workflows together with spreadsheets and manual follow-ups more than they'd like.\n\nIs that something that rings true in your organisation?" }
+    ]
+  }
+};
+
+var lastMessage = "";
+
+var personaRow = document.getElementById("personaRow");
+Object.keys(data).forEach(function(key) {
+  var btn = document.createElement("button");
+  btn.className = "persona-pill";
+  btn.innerHTML = data[key].icon + "&nbsp;&nbsp;" + data[key].label;
+  btn.onclick = function() {
+    document.querySelectorAll(".persona-pill").forEach(function(p) { p.classList.remove("active"); });
+    btn.classList.add("active");
+    buildAngles(key);
+    document.getElementById("msgPanel").classList.remove("visible");
+    document.getElementById("tipBox").style.display = "none";
+  };
+  personaRow.appendChild(btn);
+});
+
+function buildAngles(key) {
+  var row = document.getElementById("angleRow");
+  var sec = document.getElementById("angleSection");
+  row.innerHTML = "";
+  data[key].pains.forEach(function(p) {
+    var card = document.createElement("button");
+    card.className = "angle-card";
+    card.innerHTML = '<span class="a-icon">' + p.icon + '</span><span class="a-label">' + p.label + '</span>';
+    card.onclick = function() {
+      document.querySelectorAll(".angle-card").forEach(function(c) { c.classList.remove("active"); });
+      card.classList.add("active");
+      showMsg(p.msg);
+    };
+    row.appendChild(card);
+  });
+  sec.classList.add("visible");
+}
+
+function showMsg(msg) {
+  lastMessage = msg;
+  document.getElementById("msgBody").textContent = msg;
+  var panel = document.getElementById("msgPanel");
+  panel.classList.add("visible");
+  document.getElementById("copyBtn").textContent = "Copy";
+  document.getElementById("copyBtn").classList.remove("copied");
+  document.getElementById("tipBox").style.display = "flex";
+  setTimeout(function() { panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 100);
+}
+
+document.getElementById("copyBtn").addEventListener("click", function() {
+  navigator.clipboard.writeText(lastMessage).then(function() {
+    var btn = document.getElementById("copyBtn");
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(function() { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 2000);
+  });
+});
+
+document.getElementById("followupBtn").addEventListener("click", function() {
+  var persona = document.getElementById("personaRow").querySelector(".active").textContent.trim();
+  var angle = document.getElementById("angleRow").querySelector(".active .a-label").textContent.trim();
+  alert("Use the FundVis chat to generate follow-ups!\n\nPersona: " + persona + "\nAngle: " + angle);
+});
+
+document.getElementById("variationsBtn").addEventListener("click", function() {
+  var persona = document.getElementById("personaRow").querySelector(".active").textContent.trim();
+  var angle = document.getElementById("angleRow").querySelector(".active .a-label").textContent.trim();
+  alert("Use the FundVis chat to generate variations!\n\nPersona: " + persona + "\nAngle: " + angle);
+});
+</script>
+</body>
+</html>
